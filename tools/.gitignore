@@ -1,0 +1,6 @@
+out/
+lay/
+web/
+sprites/
+__pycache__/
+*.png
