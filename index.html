@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally · Small wins, counted together.</title>
+<meta name="description" content="Tally is the habit tracker your whole team actually opens.">
+<meta name="theme-color" content="#fcf5f1">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    --color-ink: #1e1a24;
+    --color-violet: #5b3df5;
+    --color-peach: #ffd3c2;
+    --color-lilac: #d9d2ff;
+    --color-mint: #cdefd9;
+    --color-butter: #ffe7a8;
+    --color-shell: #fbf1ec;
+  }
+</style>
+
+<style>
+  /* 1rem = 16px at 1440x900, then the whole composition scales up on larger screens. */
+  html { font-size: clamp(16px, min(1.1111vw, 1.7778vh), 28px); }
+  body { margin: 0; background: #f6e2d8; }
+
+  /* Hidden until the intro is ready. The animation is a failsafe if a CDN is down. */
+  .js body { opacity: 0; animation: failsafe 0s 4s forwards; }
+  .js.ready body { opacity: 1; animation: none; }
+  @keyframes failsafe { to { opacity: 1; } }
+
+  /* The horizon is the anchor: copy sits above it, tiles run below it.
+     The 1440x900 artboard is scaled around that line to always cover the hero. */
+  #hero {
+    container-type: size;
+    background: linear-gradient(#fcf5f1, #faede6 55%, #f6e2d8);
+    --hz: max(50.6667cqh, 28.5rem);
+    --cx: 720;
+  }
+  #hero > * {
+    --sw: max(100cqw, (100cqh - var(--hz)) * 3.2433);
+    --sx: calc(50cqw - var(--sw) * var(--cx) / 1440);
+    --sy: calc(var(--hz) - var(--sw) * .316667);
+  }
+  #scene { width: var(--sw); height: calc(var(--sw) * .625); left: var(--sx); top: var(--sy); transform-origin: 50% 100%; }
+  #copy { height: calc(var(--hz) + .1875rem); }
+  #tooltip { left: min(calc(var(--sx) + var(--sw) * .813889), 100cqw - 14.5rem); top: calc(var(--sy) + var(--sw) * .313889); }
+
+  #scene img { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+  #glows { mask-image: linear-gradient(transparent 47.8%, #000 53%); }
+  #tiles path { fill: #7a5cff; fill-opacity: 0; mix-blend-mode: color; pointer-events: all; }
+
+  .word { display: inline-block; overflow: clip; overflow-clip-margin: 0; padding: .1em .06em .22em; margin: -.1em -.06em -.22em; }
+  .word > span { display: inline-block; }
+
+  @media (max-width: 767px) {
+    #hero { --hz: max(56cqh, 28.5rem); --cx: 800; }
+    #tooltip { top: calc(var(--sy) + var(--sw) * .372); }
+  }
+</style>
+</head>
+
+<body class="font-sans text-ink antialiased">
+<main id="stage" class="relative h-[165svh]">
+  <section id="hero" class="sticky top-0 h-svh min-h-[40rem] overflow-hidden" aria-label="Tally">
+
+    <!-- 3D tile field: unlit base, one patch per streak tile, one glow slice per streak tile -->
+    <div id="scene" class="absolute" aria-hidden="true">
+      <img id="unlit" src="assets/field-unlit.webp" alt="" style="left:0;top:47.7778%;width:100%;height:52.2222%">
+      <div id="patches"></div>
+      <img id="lit" src="assets/field-lit.webp" alt="" style="left:0;top:47.7778%;width:100%;height:52.2222%">
+      <svg id="tiles" class="absolute inset-0 size-full" viewBox="0 0 1440 900"></svg>
+      <div id="glows" class="pointer-events-none absolute inset-0 mix-blend-screen"></div>
+      <div class="pointer-events-none absolute inset-x-0 top-[47.7778%] h-[21.1111%] bg-[linear-gradient(#f9ece500,#f9ece5eb_12%,#f9ece5bf_35%,#f9ece500)]"></div>
+    </div>
+
+    <!-- Copy -->
+    <div id="copy" class="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center justify-end px-4 text-center">
+      <a href="#hero" data-rise class="pointer-events-auto flex items-center gap-2.5 rounded-full border border-ink/8 bg-white/70 py-1.5 pr-3.5 pl-1.5 text-[.875rem] leading-[1.125rem] font-medium text-ink/80 transition-colors hover:bg-white">
+        <span class="rounded-full bg-violet px-[.5625rem] py-[.1875rem] text-xs/[.9375rem] font-bold text-white">New</span>
+        <span>Team streaks now post to Slack</span>
+        <svg class="-ml-1 w-[.6875rem]" viewBox="0 0 11 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h9M6.5 1.5 10 5 6.5 8.5"/></svg>
+      </a>
+
+      <h1 id="headline" class="mt-7 text-[min(9.6vw,4.75rem)] leading-[1.0526] font-bold tracking-[-.035em] md:text-[min(6.6vw,4.75rem)] md:whitespace-nowrap" aria-label="Small wins, counted together.">
+        <span aria-hidden="true"><span class="word"><span>Small</span></span> <span class="word"><span>wins,</span></span> <br class="md:hidden"><span class="word"><span>counted</span></span> <span class="word"><span>together.</span></span></span>
+      </h1>
+
+      <p data-rise class="mt-[1.125rem] text-[min(3.7vw,1.25rem)] leading-[1.875rem] text-ink/68 md:text-xl/[1.875rem]">The habit tracker your whole team actually opens.</p>
+
+      <div class="mt-8 flex h-[3.375rem] items-start gap-2 md:gap-3">
+        <button id="start" type="button" data-rise class="btn pointer-events-auto cursor-pointer rounded-full bg-ink px-5 py-4 text-[.9375rem] leading-5 font-semibold whitespace-nowrap text-white md:px-[1.625rem] md:text-base/5">Start a streak</button>
+        <button id="how" type="button" data-rise class="btn pointer-events-auto flex cursor-pointer items-center gap-2 rounded-full border border-ink/14 bg-white/75 py-[.9375rem] pr-5 pl-[1.125rem] text-[.9375rem] leading-5 font-semibold whitespace-nowrap md:py-4 md:pr-[1.625rem] md:pl-6 md:text-base/5">
+          <img src="assets/play.svg" alt="" class="size-4">See how it works
+        </button>
+      </div>
+
+      <div data-rise class="mt-7 flex shrink-0 items-center gap-3">
+        <div class="flex -space-x-1.5 text-xs font-bold" aria-hidden="true">
+          <span class="avatar bg-peach">MC</span><span class="avatar bg-lilac">JO</span><span class="avatar bg-mint">AK</span><span class="avatar bg-butter">RS</span>
+        </div>
+        <p class="text-[.9375rem] font-medium text-ink/80"><b id="count" class="inline-block text-right font-bold text-ink">12,400</b> teams on a streak</p>
+      </div>
+    </div>
+
+    <!-- Streak tooltip -->
+    <div id="tooltip" class="pointer-events-none absolute">
+      <div id="tooltip-card" class="flex items-center gap-3 rounded-2xl border border-ink/6 bg-white/92 py-2.5 pr-4 pl-2.5 shadow-[0_.75rem_1.875rem_#3a1f6b29] backdrop-blur-[6px]">
+        <span class="grid size-9 place-items-center rounded-full bg-lilac text-xs font-bold" aria-hidden="true">MC</span>
+        <div class="whitespace-nowrap">
+          <p class="text-[.875rem] leading-[1.125rem] font-semibold">Maya logged a 5k run</p>
+          <p class="mt-0.5 text-xs/[.9375rem] font-medium text-violet">Day <span id="day" class="inline-block">19</span> of the team streak</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <header id="nav" class="absolute inset-x-0 top-4 flex justify-center px-4 md:top-6">
+      <nav aria-label="Main" class="flex w-full items-center justify-between gap-7 rounded-full border border-ink/7 bg-white/82 py-2 pr-2 pl-5 text-[.9375rem] leading-[1.1875rem] font-medium text-ink/80 shadow-[0_.5rem_1.5rem_#1e1a2414] backdrop-blur-sm md:w-auto">
+        <a href="#hero" class="flex items-center gap-2 text-[1.375rem] leading-7 font-extrabold tracking-[-.03em] text-ink"><img src="assets/mark.svg" alt="" class="size-[1.375rem]">Tally</a>
+        <div class="hidden gap-7 md:flex">
+          <a class="link" href="#hero">Product</a><a class="link" href="#hero">Teams</a><a class="link" href="#hero">Pricing</a><a class="link" href="#hero">Changelog</a>
+        </div>
+        <span class="hidden h-5 w-px bg-ink/12 md:block"></span>
+        <div class="flex items-center gap-4">
+          <a class="link" href="#hero">Sign in</a>
+          <a href="#hero" class="btn rounded-full bg-ink px-[1.125rem] py-[.6875rem] text-[.875rem] leading-[1.125rem] font-semibold whitespace-nowrap text-white">Start free</a>
+        </div>
+      </nav>
+    </header>
+  </section>
+</main>
+
+<style type="text/tailwindcss">
+  .avatar { @apply grid size-9 place-items-center rounded-full border-2 border-shell; }
+  .link { @apply transition-colors hover:text-ink; }
+  a, button { @apply outline-offset-4 focus-visible:outline-2 focus-visible:outline-violet; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
