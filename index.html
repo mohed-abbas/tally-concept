@@ -72,10 +72,10 @@
 <main id="stage" class="relative h-[165svh]">
   <section id="hero" class="sticky top-0 h-svh min-h-[40rem] overflow-hidden" aria-label="Tally">
 
-    <!-- 3D tile field: unlit base, one patch per streak tile, one glow slice per streak tile -->
+    <!-- 3D tile field: unlit base, streak tiles, the finished field, hover tiles, glow -->
     <div id="scene" class="absolute" aria-hidden="true">
       <img id="unlit" src="assets/field-unlit.webp" alt="" style="left:0;top:47.7778%;width:100%;height:52.2222%">
-      <div id="patches"></div>
+      <svg id="streak" class="pointer-events-none absolute inset-0 size-full" viewBox="0 0 1440 900"></svg>
       <img id="lit" src="assets/field-lit.webp" alt="" style="left:0;top:47.7778%;width:100%;height:52.2222%">
       <svg id="tiles" class="absolute inset-0 size-full" viewBox="0 0 1440 900"><g id="hovers"></g><g id="hits"></g></svg>
       <div id="glows" class="pointer-events-none absolute inset-0 mix-blend-screen"></div>
@@ -148,6 +148,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
+<script src="assets/tiles.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
