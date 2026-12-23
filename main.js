@@ -9,6 +9,11 @@ const ROWS = [
   [609.5, 0.215, 11.8917], [667.5, 0.2269, -4.1706], [739.5, 0.2263, 0.6089], [830.5, 0.2208, 12.3416], [935],
 ];
 const LIT = ['7,-3', '6,-3', '6,-2', '6,-1', '5,-1', '4,-1', '4,0', '4,1', '3,1', '2,1', '2,2', '1,2', '1,3', '0,3'];
+// Lit tile sprites for the hover, one set per row, drawn at column 0 and sheared into place:
+// "p" has a peach tile behind it, "l" a lit one, "h" is the light it spills. [x, y, w, h]
+const SPRITES = {"0h": [687, 439, 228, 74], "0p": [737, 453, 125, 46], "1h": [684, 467, 251, 85], "1p": [738, 483, 138, 54], "2h": [680, 499, 275, 100], "2l": [739, 518, 150, 63], "2p": [739, 518, 150, 63], "3h": [677, 536, 300, 120], "3l": [741, 559, 164, 75], "3p": [741, 559, 164, 75], "4h": [671, 580, 340, 142], "4p": [743, 608, 184, 88], "5h": [665, 631, 381, 176], "5l": [745, 666, 207, 109], "5p": [745, 666, 207, 109], "6h": [658, 694, 430, 206], "6p": [748, 737, 237, 139], "7h": [658, 778, 431, 122], "7l": [752, 828, 241, 72], "7p": [752, 828, 241, 72]};
+// How far down its cell a pressed tile starts, per row.
+const PRESSED = [0.47, 0.43, 0.385, 0.36, 0.32, 0.29, 0.25, 0.235];
 const TEAMS = 12400;
 const DAY = 19;
 
@@ -31,27 +36,63 @@ const glows = STREAK.map((s, i) => layer('glow', s.g, i));
 $('#patches').append(...patches);
 $('#glows').append(...glows);
 
-// Invisible tile shapes that take the pointer and tint the peach tile underneath.
+// Invisible tile shapes that take the pointer, each with a lit tile waiting on top.
 const cells = [];
+const svg = (tag, attrs) => {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+};
+const isLit = (r, c) => LIT.includes(`${r},${c}`);
+
+// Rounded tile outline in cell units (u across, v down), projected onto the artboard.
+function outline(r, c, { u = 0.495, v, ru = 0.44, rv = 0.5, power = 2.6 }) {
+  const [top, a, b] = ROWS[r];
+  const height = ROWS[r + 1][0] - top;
+  const round = (n) => Math.sign(n) * Math.abs(n) ** (2 / power);
+  const pts = [];
+  for (let k = 0; k < 64; k++) {
+    const t = (k / 64) * Math.PI * 2;
+    const y = top + height * (v + rv * round(Math.sin(t)));
+    const x = 720 + (c + 0.25 + u + ru * round(Math.cos(t))) * ((a * 2 * y + b) / 2);
+    pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  return `M${pts.join('L')}Z`;
+}
+
 for (let r = 0; r < ROWS.length - 1; r++) {
   const [top, a, b] = ROWS[r];
-  const height = (ROWS[r + 1][0] - top) * 0.98;
   for (let c = -9; c < 9; c++) {
-    if (LIT.includes(`${r},${c}`)) continue;
-    const pts = [];
-    for (let k = 0; k < 40; k++) {
-      const t = (k / 40) * Math.PI * 2;
-      const round = (v) => Math.sign(v) * Math.abs(v) ** 0.45; // superellipse
-      const y = top + height * (0.5 + 0.5 * round(Math.sin(t)));
-      const x = 720 + (c + 0.75 + 0.44 * round(Math.cos(t))) * ((a * 2 * y + b) / 2);
-      pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
-    }
     const x = 720 + (c + 0.75) * ((a * 2 * top + b) / 2);
-    if (x < -120 || x > 1560) continue;
-    const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    el.setAttribute('d', `M${pts.join('L')}Z`);
-    $('#tiles').append(el);
-    cells.push({ el, r, c });
+    if (isLit(r, c) || x < -120 || x > 1560) continue;
+
+    // Moving along a row is a shear: every scanline shifts by c * spacing(y).
+    const transform = `matrix(1 0 ${c * a} 1 ${(c * b) / 2} 0)`;
+    const sprite = (key, file) => {
+      const [sx, sy, width, height] = SPRITES[key];
+      return svg('image', { href: `assets/${file}.webp`, x: sx, y: sy, width, height, transform, preserveAspectRatio: 'none' });
+    };
+    const key = r + (isLit(r - 1, c) ? 'l' : 'p');
+    const lit = svg('g', { opacity: 0 });
+    const tile = svg('g', {});
+    tile.append(sprite(key, `hover-${key}`));
+
+    // The tile in front still overlaps the lit one.
+    if (r < ROWS.length - 2) {
+      const front = isLit(r + 1, c)
+        ? { u: 0.4925, v: PRESSED[r + 1] + 0.55, ru: 0.415, rv: 0.55, power: 4.2 }
+        : { v: 0.5 };
+      const clip = svg('clipPath', { id: `front-${r}-${c}` });
+      clip.append(svg('path', { d: `M-400 0H1840V900H-400Z${outline(r + 1, c, front)}`, 'clip-rule': 'evenodd' }));
+      lit.append(clip);
+      tile.setAttribute('clip-path', `url(#front-${r}-${c})`);
+    }
+    lit.append(sprite(`${r}h`, `halo-${r}`), tile);
+
+    const el = svg('path', { d: outline(r, c, { v: 0.5, ru: 0.47, power: 4 }) });
+    $('#hits').append(el);
+    $('#hovers').append(lit);
+    cells.push({ el, lit, r, c });
   }
 }
 
@@ -129,15 +170,21 @@ if (!window.gsap || !window.ScrollTrigger || reduced) {
     .to('#tooltip', { y: -80, autoAlpha: 0, duration: 0.4 }, 0);
 
   /* ---------- Interaction ---------- */
-  const glint = (el, peak, delay = 0) => gsap.timeline({ delay })
-    .to(el, { fillOpacity: peak, duration: 0.12, ease: 'power2.out', overwrite: true })
-    .to(el, { fillOpacity: 0, duration: 1.3, ease: 'power2.inOut' });
+  const light = (cell, vars) => gsap.to(cell.lit, { overwrite: true, ...vars });
+  const on = (cell) => light(cell, { opacity: 1, duration: 0.18, ease: 'power2.out' });
+  const off = (cell) => light(cell, { opacity: 0, duration: 0.9, ease: 'power2.inOut' });
 
   cells.forEach((cell) => {
-    cell.el.addEventListener('pointerenter', () => glint(cell.el, 0.85));
+    cell.el.addEventListener('pointerenter', () => on(cell));
+    cell.el.addEventListener('pointerleave', () => off(cell));
+    // Click: a streak runs outwards along the row.
     cell.el.addEventListener('click', () => cells.forEach((o) => {
-      const d = Math.hypot(o.r - cell.r, o.c - cell.c);
-      if (d < 4.5) glint(o.el, 0.9 - d * 0.16, d * 0.07);
+      const d = Math.abs(o.c - cell.c);
+      if (o === cell || o.r !== cell.r) return;
+      light(o, { keyframes: [
+        { opacity: 1, duration: 0.16, ease: 'power2.out' },
+        { opacity: 0, duration: 0.55, ease: 'power2.inOut' },
+      ], delay: d * 0.07 });
     }));
   });
 
