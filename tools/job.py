@@ -35,6 +35,8 @@ if __name__=='__main__':
     todo=[]
     if jobs=='full0': todo=[('unlit',set(),None,1,None)]
     elif jobs=='full1': todo=[('lit',set(LIT)|EXTRA,None,1,None)]
+    elif jobs=='alone':  # each tile of the streak on its own, for the empty field
+        todo=[(f'a{k[0]}_{k[1]}',{k},k,1,box(*k)) for k in LIT]
     elif jobs=='streak':
         for i,k in enumerate(LIT):
             for j in range(1,nf(k[0])+1): todo.append((f's{i:02d}_{j}',set(LIT[:i+1])|(EXTRA),k,j/nf(k[0]),box(*k)))

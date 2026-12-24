@@ -34,10 +34,10 @@ def spread(D,w):
     sw=pw.reshape(H2,2,W2_,2).sum((1,3)); sd=pd.reshape(H2,2,W2_,2,3).sum((1,3)); lo=spread(sd/np.maximum(sw,1e-6)[...,None],np.minimum(sw,1))
     return D*w[...,None]+up2(lo,h,W)*(1-w[...,None])
 class Scene:
-    def __init__(s):
+    def __init__(s,name='lit'):
         s.L={(k,p,q):rgba(f'lay/{k}_{p}_{q}.png') for k in('up','dn') for p in(0,1) for q in(0,1)}
-        s.lit=load('lit'); s.fl=rgba('lay/floor.png'); s.tiles={}
-        H,W=s.lit.shape[:2]; rest={k:(k in LIT or k in {(8,-3),(8,-4)}) for k in ALL}; s.rest=rest
+        s.lit=load(name); s.fl=rgba('lay/floor.png'); s.tiles={}
+        H,W=s.lit.shape[:2]; rest={k:name=='lit' and (k in LIT or k in {(8,-3),(8,-4)}) for k in ALL}; s.rest=rest
         cover=np.zeros((H,W),np.float32)
         for k in ORD[::-1]:          # front to back: what of each tile is visible at rest
             for st in('up','dn'):

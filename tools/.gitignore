@@ -4,3 +4,8 @@ web/
 sprites/
 __pycache__/
 *.png
+fourth/
+week/
+board/
+missed/
+hundred/

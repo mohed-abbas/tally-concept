@@ -10,7 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+  document.documentElement.classList.add('js');
+  if (!/intro=(first|none)/.test(location.search)) document.documentElement.classList.add('film');
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
 
 <style type="text/tailwindcss">
@@ -55,12 +58,111 @@
 
   #scene img { position: absolute; max-width: none; pointer-events: none; user-select: none; }
   #glows { mask-image: linear-gradient(transparent 47.8%, #000 53%); }
-  #hits path { fill: transparent; pointer-events: all; }
+  #hits { pointer-events: all; }
+  #hits path { fill: transparent; pointer-events: inherit; }
 
   .word { display: inline-block; overflow: clip; overflow-clip-margin: 0; padding: .1em .06em .22em; margin: -.1em -.06em -.22em; }
   .word > span { display: inline-block; }
 
+  .locked, .locked body { overflow: hidden; }
+  ::selection { background: #d9d2ff; }
+
+  /* ---------- Loaders ---------- */
+  #ground { position: absolute; inset: 0; background: #f5ddd5; }
+  .film body { background: #f5ddd5; }
+  #film { position: absolute; width: var(--sw); height: calc(var(--sw) * .625); left: var(--sx); top: var(--sy); --k: 1; --f: 1; }
+  #film video { position: absolute; inset: 0; width: 100%; height: 100%;
+    mask-image: linear-gradient(#0000, #000 7%, #000 calc(100% - 6% * var(--f)), #0000), linear-gradient(90deg, #0000, #000 calc(5% * var(--f)), #000 calc(100% - 5% * var(--f)), #0000); mask-composite: intersect; }
+  #fourth { position: absolute; left: 50.3%; top: 50.6%; width: 7.3%; height: 11.7%; border-radius: 24%; cursor: pointer; }
+  #fourth:disabled { cursor: default; }
+  #press { position: absolute; left: 50%; top: 66%; width: max-content; translate: -50% 0; opacity: 0; }
+  .day { position: absolute; top: 56.6%; translate: -50% 0; font-size: calc(1.0625rem / var(--k)); font-weight: 700; line-height: 1; color: #1e1a2499; transition: color .3s; }
+  .day.on { color: #1e1a24; }
+  .day.on:last-child { color: #5b3df5; }
+  [data-kind="week"] :is(#fourth, #press) { display: none; }
+
+  /* ---------- Onboarding ---------- */
+  #flow { pointer-events: none; }
+  #flow :is(button, form) { pointer-events: auto; }
+  .pin { position: absolute; left: calc(var(--sx) + var(--sw) * var(--ax) / 1440); top: calc(var(--sy) + var(--sw) * var(--ay) / 1440 - .75rem); translate: -50% -100%; }
+  .card { display: flex; align-items: center; gap: .625rem; min-height: 3rem; padding: .5rem 1.125rem; border-radius: 1rem; background: #fff; border: 1px solid #1e1a240f; box-shadow: 0 .75rem 1.875rem #3a1f6b29; font-size: 1rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap; }
+  .card:has(.face) { padding-left: .5rem; }
+  button.card { cursor: pointer; transition: background .25s; }
+  button.card:hover, button.card:focus-visible { background: #f3f0ff; }
+  .face { display: grid; place-items: center; width: 2.125rem; height: 2.125rem; border-radius: 50%; font-size: .75rem; font-weight: 700; }
+  .write { padding: .375rem .375rem .375rem 1.125rem; }
+  .write input { width: 11rem; background: none; outline: none; caret-color: #5b3df5; font-weight: 600; }
+  .write input::placeholder { color: #1e1a2499; font-weight: 500; }
+  .write:focus-within { outline: 2px solid #5b3df5; outline-offset: 2px; }
+  .go { min-height: 2.25rem; padding: 0 .875rem; border-radius: .75rem; background: #1e1a24; color: #fff; font-size: .875rem; cursor: pointer; }
+  #steps i { width: .875rem; height: .875rem; border-radius: 30%; background: #1e1a2424; transition: background .4s; }
+  #steps i.on { background: #1e1a24; }
+  #steps i:last-child.on { background: #5b3df5; }
+
+  /* ---------- Next section ---------- */
+  #next { visibility: hidden; opacity: 0; transition: opacity .15s, visibility 0s .15s; pointer-events: none; }
+  #next.on { visibility: visible; opacity: 1; transition: opacity .15s; }
+  #under { position: absolute; inset: 0; opacity: 0; }
+  #shot { position: absolute; width: var(--sw); height: calc(var(--sw) * .625); left: var(--sx); top: var(--sy); transform-origin: 0 0; --k: 1; --f: 0; }
+  #shot canvas { position: absolute; inset: 0; width: 100%; height: 100%;
+    mask-image: linear-gradient(#0000, #000 7%, #000 calc(100% - 6% * var(--f)), #0000), linear-gradient(90deg, #0000, #000 calc(5% * var(--f)), #000 calc(100% - 5% * var(--f)), #0000); mask-composite: intersect; }
+
+  .line { grid-area: 1 / 1; opacity: 0; translate: 0 .75rem; transition: opacity .2s, translate .2s; }
+  .line.on { opacity: 1; translate: 0; transition: opacity .5s .16s, translate .7s .16s cubic-bezier(.16, 1, .3, 1); }
+  .line.light { color: #fff; }
+  #titles, #subs { display: grid; }
+  #titles { align-items: end; font-size: min(4.6vw, 4rem); line-height: 1.06; font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
+  #subs { margin-top: 1.125rem; font-size: 1.1875rem; line-height: 1.8125rem; text-wrap: pretty; color: #1e1a24c7; }
+  #subs .light { color: #ffffffd9; }
+  #words { left: calc(max(var(--sx), 0px) + 5.5cqw); top: calc(var(--sy) + var(--sw) * .325); width: min(23.5cqw, 24rem); translate: 0 -50%; }
+  #words[data-kind="board"] #titles { font-size: min(3.4vw, 3.0625rem); }
+  #words[data-kind="hundred"] { width: min(34cqw, 32rem); }
+  #words:is([data-kind="missed"], .tall) { left: 50%; top: 7.75rem; width: min(90cqw, 60rem); translate: -50% 0; text-align: center; justify-items: center; }
+  #words[data-kind="missed"]:not(.tall) { top: calc(var(--hz) - 19rem); }
+  #words.tall #titles, #words.tall[data-kind="board"] #titles { font-size: min(9.6vw, 4rem); }
+  #words.tall #subs { font-size: 1.0625rem; line-height: 1.625rem; max-width: 24rem; margin-inline: auto; }
+
+  .label { position: absolute; font-size: calc(1rem / var(--k)); opacity: 0; transition: opacity .3s; }
+  .label.on { opacity: 1; }
+  .face { flex: none; }
+  .row { display: flex; align-items: center; gap: .75em; translate: -100% -50%; white-space: nowrap; }
+  .row .face, .top .face { width: 2.5em; height: 2.5em; font-size: .8125em; }
+  .row .who { display: grid; text-align: right; line-height: 1.3; }
+  .row .who span { font-size: .875em; color: #1e1a24b8; }
+  .row b, .top b { font-weight: 700; }
+  .weekday { translate: -50% -100%; padding-bottom: .375em; font-weight: 700; color: #1e1a2499; transition: opacity .3s, color .3s; }
+  .weekday.now { color: #1e1a24; }
+  .top { display: grid; justify-items: center; translate: -50% -100%; line-height: 1.2; text-align: center; }
+  .top b { font-size: 1.375em; letter-spacing: -.02em; }
+  .top span { font-size: .9375em; color: #1e1a24b8; }
+  .note { translate: -50% -100%; }
+  .note .card { transform: translateY(.625rem) scale(.94); transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.16, 1, .3, 1); font-size: 1em; }
+  .note.on .card { transform: none; }
+  .note b { display: block; font-size: .9375rem; font-weight: 600; }
+  .note small { display: block; font-size: .8125rem; line-height: 1rem; font-weight: 500; color: #5b3df5; }
+  .tap { translate: -50% -50%; border-radius: 22%; cursor: pointer; pointer-events: none; }
+  .tap.on { pointer-events: auto; }
+  .tap::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: calc(.1875rem / var(--k)) solid #5b3df5; animation: call 1.6s cubic-bezier(.16, 1, .3, 1) infinite; }
+  [data-kind="missed"] .tap::before { border-color: #fff; border-radius: 26% / 40%; }
+  .tap .hint { position: absolute; top: calc(100% + .75em); left: 50%; translate: -50% 0; padding: .5em .875em; border-radius: 99px; background: #1e1a24; color: #fff; font-size: .875em; line-height: 1.25; font-weight: 600; white-space: nowrap; }
+  @keyframes call { from { scale: .92; opacity: 1; } to { scale: 1.28; opacity: 0; } }
+  .tall .row .who { display: none; }
+  #nav nav { transition: background .4s; }
+  .night #nav nav { background: #fffffff0; }
+
+  /* ---------- Test switch ---------- */
+  #versions { position: fixed; bottom: 1rem; left: 50%; z-index: 50; translate: -50% 0; display: flex; padding: .25rem; border-radius: 99px; background: #1e1a24; font-size: .8125rem; line-height: 1rem; font-weight: 600; white-space: nowrap; }
+  #versions[hidden] { display: none; }
+  #versions a { padding: .5rem .875rem; border-radius: 99px; color: #ffffffc7; }
+  #versions a:hover { color: #fff; }
+  #versions a[aria-current] { background: #fff; color: #1e1a24; }
+
   @media (max-width: 767px) {
+    #pins.answers { position: absolute; inset: 18.5rem 1.25rem auto; display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
+    .answers .pin { position: static; translate: none; }
+    .answers .card { width: 100%; justify-content: center; padding-inline: .75rem; }
+    .answers .pin:has(.write) { grid-column: 1 / -1; order: 1; }
+    .write input { flex: 1; width: 0; }
     #hero { --hz: max(56cqh, 28.5rem); --cx: 800; }
     #tooltip { top: calc(var(--sy) + var(--sw) * .372); }
   }
@@ -68,7 +170,7 @@
 </head>
 
 <body class="font-sans text-ink antialiased">
-<main id="stage" class="relative h-[165svh]">
+<main id="stage" class="relative">
   <section id="hero" class="sticky top-0 h-svh min-h-[40rem] overflow-hidden" aria-label="Tally">
 
     <!-- 3D tile field: unlit base, streak tiles, the finished field, pressable tiles, glow -->
@@ -80,6 +182,21 @@
       <svg id="hits" class="absolute inset-0 size-full" viewBox="0 0 1440 900"></svg>
       <div id="glows" class="pointer-events-none absolute inset-0 mix-blend-screen"></div>
       <div class="pointer-events-none absolute inset-x-0 top-[47.7778%] h-[21.1111%] bg-[linear-gradient(#f9ece500,#f9ece5eb_12%,#f9ece5bf_35%,#f9ece500)]"></div>
+    </div>
+
+    <!-- Loader -->
+    <div id="loader" class="absolute inset-0" hidden>
+      <div id="ground"></div>
+      <div id="film">
+        <button id="fourth" type="button" aria-label="Press to start day 1" aria-describedby="press" disabled></button>
+        <p id="press" class="text-lg font-semibold">Press to start day 1</p>
+      </div>
+    </div>
+
+    <!-- The next section's film, see next.js -->
+    <div id="next" class="absolute inset-0">
+      <div id="under"></div>
+      <div id="shot"></div>
     </div>
 
     <!-- Copy -->
@@ -114,12 +231,30 @@
     <!-- Streak tooltip -->
     <div id="tooltip" class="pointer-events-none absolute">
       <div id="tooltip-card" class="flex items-center gap-3 rounded-2xl border border-ink/6 bg-white/92 py-2.5 pr-4 pl-2.5 shadow-[0_.75rem_1.875rem_#3a1f6b29] backdrop-blur-[6px]">
-        <span class="grid size-9 place-items-center rounded-full bg-lilac text-xs font-bold" aria-hidden="true">MC</span>
+        <span class="grid size-9 place-items-center rounded-full bg-lilac text-xs font-bold" aria-hidden="true" id="who-face">MC</span>
         <div class="whitespace-nowrap">
-          <p class="text-[.875rem] leading-[1.125rem] font-semibold">Maya logged a 5k run</p>
-          <p class="mt-0.5 text-xs/[.9375rem] font-medium text-violet">Day <span id="day" class="inline-block">19</span> of the team streak</p>
+          <p id="who" class="text-[.875rem] leading-[1.125rem] font-semibold">Maya logged a 5k run</p>
+          <p class="mt-0.5 text-xs/[.9375rem] font-medium text-violet">Day <span id="day" class="inline-block">19</span> <span id="what">of the team streak</span></p>
         </div>
       </div>
+    </div>
+
+    <!-- The next section's words -->
+    <div id="words" class="pointer-events-none absolute"><div id="titles"></div><div id="subs"></div></div>
+
+    <!-- Onboarding -->
+    <div id="flow" class="absolute inset-0 z-20" role="dialog" aria-modal="true" aria-labelledby="ask" hidden>
+      <div class="absolute inset-x-0 top-0 flex h-20 items-center justify-between px-5 md:h-[6.75rem] md:px-10">
+        <button id="back" type="button" class="-ml-3 cursor-pointer rounded-full px-3 py-2 text-[.9375rem] font-semibold text-ink/80 hover:text-ink">Back</button>
+        <div id="steps" class="absolute left-1/2 flex -translate-x-1/2 gap-2" role="img" aria-label="Step 1 of 3"><i></i><i></i><i></i></div>
+        <button id="skip" type="button" class="-mr-3 ml-auto cursor-pointer rounded-full px-3 py-2 text-[.9375rem] font-semibold text-ink/80 hover:text-ink">Skip</button>
+      </div>
+      <div class="absolute inset-x-0 top-28 px-5 text-center md:top-[12.5rem]">
+        <h2 id="ask" tabindex="-1" class="mx-auto max-w-[62rem] text-[min(9.6vw,4rem)] leading-[1.08] font-bold tracking-[-.035em] text-balance outline-none"></h2>
+        <p id="ask-sub" class="mx-auto mt-4 max-w-[34rem] text-[1.0625rem] leading-7 text-pretty text-ink/72 md:text-xl/[1.875rem]"></p>
+        <div id="flow-end" class="mt-7"></div>
+      </div>
+      <div id="pins"></div>
     </div>
 
     <!-- Nav -->
@@ -139,9 +274,13 @@
   </section>
 </main>
 
+<!-- Test switch for the next section. Add &clean to the address to hide it. -->
+<nav id="versions" aria-label="Version of the next section" hidden></nav>
+
 <style type="text/tailwindcss">
   .avatar { @apply grid size-9 place-items-center rounded-full border-2 border-shell; }
   .link { @apply transition-colors hover:text-ink; }
+  .btn-ink { @apply cursor-pointer rounded-full bg-ink px-[1.625rem] py-4 text-base/5 font-semibold text-white; }
   a, button { @apply outline-offset-4 focus-visible:outline-2 focus-visible:outline-violet; }
 </style>
 
@@ -149,6 +288,9 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
 <script src="assets/tiles.js"></script>
+<script src="loader.js"></script>
+<script src="onboarding.js"></script>
+<script src="next.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

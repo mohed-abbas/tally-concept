@@ -7,14 +7,14 @@ def trim(C,a,b,th=.004):
     return np.dstack([bleed(C,a),a*255])[y0:y1,x0:x1].clip(0,255).round().astype(np.uint8),b[0]+x0,b[1]+y0
 def bleed(C,a):
     w=(a>.98).astype(np.float32); return np.where(a[...,None]>.98,C,np.where((bb(w,3)>0)[...,None],C,spread(C,w)))
-DBG=None
+ALONE=False; DBG=None
 def work(k):
     spill=[];errs=[]
-    r,c=k; hover=not S.rest[k] and os.path.exists(f'out/h{r}_{c}_{3 if r>=4 else 2}.png')
+    r,c=k; hover=ALONE or not S.rest[k] and os.path.exists(f'out/h{r}_{c}_{3 if r>=4 else 2}.png')
     e=dict(r=r,c=c)
     if hover:
         # match the pressed cut-out to the real pressed render, then keep what light is left over as spill
-        q=box(r,c); full,off=fit(load(f'h{r}_{c}_{3 if r>=4 else 2}'),S.lit,q); sl=np.s_[q[1]-860:q[3]-860,q[0]:q[2]]
+        q=box(r,c); full,off=fit(load(f'a{r}_{c}' if ALONE else f'h{r}_{c}_{3 if r>=4 else 2}'),S.lit,q); sl=np.s_[q[1]-860:q[3]-860,q[0]:q[2]]
         B0=S.lit[sl]; gv=ss(full[...,2]-full[...,0],8,60)*ss(np.abs(full-B0).max(2),14,40); ga=.6*np.clip(blur(gv,7)*1.15,0,1)[...,None]; full=full*(1-ga)+(255-(255-full)*(255-G)/255)*ga
         I=S.draw(rest|{k}); front=np.zeros((H,W),np.float32)
         for o in ALL:
