@@ -1,5 +1,5 @@
 // The section after the hero: one shot that starts on the hero's own frame and moves with the scroll.
-// Three versions are being compared: ?next=board (default), missed or hundred.
+// The board is the one that shows. The other two stay reachable by address: ?next=missed or ?next=hundred.
 // Moments in a film are counted in frames of 1/30 s. `dense` is [until, n]: up to that moment the film
 // holds n pictures per frame, so it stays smooth under a slow scroll. `track` maps the scroll, in hundredths of a screen, to a frame.
 // `hold` is where the film waits for you to press a tile; past `pass` it presses itself.
@@ -368,17 +368,6 @@ function createNext({ reduced, lenis }) {
   addEventListener('resize', measure);
   gsap.ticker.add(tick);
   const top = (v) => stage.offsetTop + (v / 100) * innerHeight;
-
-  // Test switch: compare the three versions.
-  const bar = $('#versions');
-  Object.entries(SECTIONS).forEach(([key, { name }]) => {
-    const a = node('a', '', name, bar);
-    a.href = `?intro=none&next=${key}#next`;
-    if (key === kind) a.setAttribute('aria-current', 'true');
-  });
-  if (!new URLSearchParams(location.search).has('clean')) {
-    ScrollTrigger.create({ trigger: stage, start: () => `top+=${innerHeight * 0.2} top`, end: 'max', onToggle: (e) => { bar.hidden = !e.isActive && e.progress < 1; } });
-  }
 
   return {
     // Fetched once the hero is up, so it never slows the opening.

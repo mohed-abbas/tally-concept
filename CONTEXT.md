@@ -33,7 +33,7 @@ Plain HTML, no build step. It must keep working when `index.html` is opened stra
 - **Hover:** a tile sinks and goes peach, pink, violet. It reverses from wherever it is when the pointer leaves.
 - **Click:** a streak runs outwards along that row.
 - **See how it works** glides to the first words of the next section.
-- **Next section:** being compared, nothing is chosen yet. One shot that starts on the hero's own frame, so there is no seam. The switch at the bottom changes version, or use `?next=`. `&clean` hides it, `?intro=none` skips the loader.
+- **Next section:** The board was chosen. The others stay in the code, reachable by address: `?next=missed` or `hundred`. One shot that starts on the hero's own frame, so there is no seam. `?intro=none` skips the loader.
   - **The board** (`board`, default): the camera rises until the tiles are a week, one row per friend. Everyone has checked in on Thursday but you. Press the tile and the week fills up.
   - **The missed day** (`missed`): the streak runs to day 30, evening falls and tile 31 is still up. Jo sends a message. Press it and the light comes back.
   - **Day 1 to 100** (`hundred`): one tile, then the days stack up, with a note from a friend at 7, 30 and 100. The friends' own stacks appear at the end.
@@ -89,4 +89,4 @@ Known: on the empty field, pressing a tile next to where the streak runs doesn't
 1. More design changes are coming. Hover was the first on the list.
 2. The hero says "teams", the onboarding and the next section say "friends". Not decided.
 3. Placeholders: nav links, Sign in, Start free, the Slack announcement. There is no mobile menu.
-4. Pick a version of the next section, then remove the switch and the other two. The sections after it.
+4. The sections after the board.

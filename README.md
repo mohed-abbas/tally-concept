@@ -23,6 +23,6 @@ The page opens with **One week**, a loader where seven tiles press from Monday t
 
 ## Below the hero
 
-The hero's own camera carries on as you scroll. Three versions are being compared, with a switch at the bottom of the screen: `?next=board` (a shared week, your tile is waiting), `?next=missed` (one tile left at the end of the day) and `?next=hundred` (the days pile up). `&clean` hides the switch.
+The hero's own camera carries on as you scroll. It shows **The board**: a shared week, your tile is waiting. Two other versions are kept, by address: `?next=missed` (one tile left at the end of the day) and `?next=hundred` (the days pile up).
 
 The scene and its scripts are in `tools/`. Decisions and open points are in `CONTEXT.md`.

@@ -150,13 +150,6 @@
   #nav nav { transition: background .4s; }
   .night #nav nav { background: #fffffff0; }
 
-  /* ---------- Test switch ---------- */
-  #versions { position: fixed; bottom: 1rem; left: 50%; z-index: 50; translate: -50% 0; display: flex; padding: .25rem; border-radius: 99px; background: #1e1a24; font-size: .8125rem; line-height: 1rem; font-weight: 600; white-space: nowrap; }
-  #versions[hidden] { display: none; }
-  #versions a { padding: .5rem .875rem; border-radius: 99px; color: #ffffffc7; }
-  #versions a:hover { color: #fff; }
-  #versions a[aria-current] { background: #fff; color: #1e1a24; }
-
   @media (max-width: 767px) {
     #pins.answers { position: absolute; inset: 18.5rem 1.25rem auto; display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
     .answers .pin { position: static; translate: none; }
@@ -273,9 +266,6 @@
     </header>
   </section>
 </main>
-
-<!-- Test switch for the next section. Add &clean to the address to hide it. -->
-<nav id="versions" aria-label="Version of the next section" hidden></nav>
 
 <style type="text/tailwindcss">
   .avatar { @apply grid size-9 place-items-center rounded-full border-2 border-shell; }
